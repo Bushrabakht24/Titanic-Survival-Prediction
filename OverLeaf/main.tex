@@ -1,0 +1,215 @@
+\documentclass[11pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{booktabs}
+\usepackage{caption}
+\usepackage{amsmath}
+\usepackage{geometry}
+\usepackage{url}
+\geometry{a4paper, margin=1in}
+
+\title{\textbf{Titanic Survival Prediction using Machine Learning Techniques}}
+\author{Bushra Bakht}
+\date{\textbf{Submitted to:} Dr. Adnan Amin}
+
+\begin{document}
+
+\maketitle
+
+\section{Introduction}
+
+The objective of such a binary problem of classification is to respond to the question,
+whether or not a passenger survived the Titanic disaster (1) and not (0), and the 
+likelihood of survival was not the same across the genders, ages and ticket classes.
+The data is skewed (61.6\% death cases, 38.4\% survival cases), so the metrics to evaluate
+the model performance are primarily ROC-AUC and F1-score. The project will involve cleaning
+data, addressing missing values, feature engineering, comparison of three models, as well
+as identifying the most significant features to survive.
+
+\section{Dataset Description}
+
+The data was obtained from Kaggle\'s Titanic competition.
+
+Source: \url{https://www.kaggle.com/c/titanic}
+
+\subsection*{Overview}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{ll}
+\toprule
+\textbf{Property}                        & \textbf{Value} \\
+\midrule
+Total Records                        & 891 \\
+Features                             & 12 \\
+Target                               & Survived (0 or 1) \\
+Survival Rate                        & 38.4\% \\
+Missing Values                      & Age (177), Cabin (687), Embarked (2) \\
+\bottomrule
+\end{tabular}
+\caption{Dataset Overview}
+\end{table}
+
+\subsection*{Key Features}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{lll}
+\toprule
+\textbf{Feature}             & \textbf{Type}                & \textbf{Description} \\
+\midrule
+Survived                & Target                   & 0 = died, 1 = survived \\
+Pclass                  & Categorical              & 1st, 2nd, 3rd class \\
+Sex                     & Categorical             & male or female \\
+Age                     & Numerical               & age in years \\
+SibSp                   & Numerical               & siblings/spouses aboard \\
+Parch                   & Numerical               & parents/children aboard \\
+Fare                    & Numerical               & ticket price \\
+\bottomrule
+\end{tabular}
+\caption{Key Features}
+\end{table}
+
+\section{Methodology}
+
+\subsection{Data Collection}
+
+The training data of Titanic was obtained from Kaggle that has 891 rows
+and 12 columns.
+
+\subsection{Data Preprocessing}
+
+The data was purged by dropping the PassengerId, Name, and Ticket
+columns since they were not helpful in prediction.  Age, and embarked 
+values which were missing were filled with the median (29.7), and the 
+most common port \'S\', respectively. The Cabin column was dropped as
+there were too many missing values. Lastly, the Sex and Embarked columns
+were encoded using LabelEncoder inorder to transform categorical data 
+into numerical data.
+
+\subsection{Exploratory Data Analysis}
+
+To make sense of the data, a number of plots were constructed:
+
+- Figure 1: Class distribution (61.6\% died, 38.4\%
+  survived)
+
+- Figure 2: Age, Fare, SibSp, Parch by survival status
+
+- Figure 3: Pclass and Sex vs survival
+
+EDA showed that 225 females survived as opposed to 110 males. There were 
+135 survivors in first class and 119 in the third class and much more
+fatalities. The majority of the survivors were 20-30 years old, 0 or 1 
+sibling/spouse and 0 parents/children aboard with higher fares indicating
+better survival. 
+
+\subsection{Feature Engineering}
+
+The existing data were used to generate four new features. The 
+calculation of FamilySize was done as: SibSp+Parch+1. IsAlone=1 in
+case of FamilySize=1, 0 otherwise. AgeGroup: it was done by binning
+ages to a few groups. FarePerPerson= Fare/FamilySize.
+
+\subsection{Model Development}
+
+Three different models were trained, which included Logistic Regression, 
+Decision Tree, and Random Forest. The data was divided into 80 percent and
+20 percent training andtesting respectively.The best parameters of each model
+were determined using gridSearchCV.
+
+\subsection{Evaluation Metrics}
+
+Model performance was compared using the following measures Accuracy, Precision
+, Recall, F1-Score, ROC-AUC, and Confusion Matrix.
+
+\section{Results and Discussion}
+
+\subsection{Class Distribution}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.7\textwidth]{fig1_class_distribution.png}
+\caption{demonstrates that the dataset is imbalanced with 549 fatalities 61.6 percent and 342 survivors i.e 38.4 percent.}
+\end{figure}
+
+\subsection{Exploratory Analysis}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{fig2_numerical_features.png}
+\caption{shows the numerical features analysis. The majority of survivors were 20-30 years. Most of the survivors had 0 or 1 sibling or spouse on board, and 0 parents or children on board. Most of the passengers paid fares between 0-100, but the higher the fares the higher the chances of survival.}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.9\textwidth]{fig3_categorical_analysis.png}
+\caption{shows the categorical features analysis. There were 225 females who survived as opposed to 110 males. The first class had 135 survivors and the third class had 119 survivors with much more deaths.}
+\end{figure}
+
+\subsection{Model Performance}
+
+Results on the test data:
+
+\begin{table}[H]
+\centering
+\begin{tabular}{lccccc}
+\toprule
+\textbf{Model}      & \textbf{Accuracy}   & \textbf{Precision}   & \textbf{Recall}     & \textbf{F1-Score} \\
+\midrule
+Logistic        & 0.8045          & 0.7833           & 0.6812          & 0.7287 \\
+Regression                                                    & & & & \\
+Decision Tree   & 0.7765          & 0.7636           & 0.6087          & 0.6774 \\
+Random Forest   & 0.7933          & 0.7667           & 0.6667          & 0.7132 \\
+\bottomrule
+\end{tabular}
+\caption{Model Performance on Test Data}
+\end{table}
+
+The best fit model was Logistic Regression with the highest ROC-AUC
+(0.8614) and F1-Score (0.7287).
+
+\subsection{Confusion Matrices}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.8\textwidth]{fig4_confusion_matrices.png}
+\caption{Logistic Regression (Best model): 97 correct deaths, 47 correct survivals, 22 false negatives, 13 false positives.}
+\end{figure}
+
+\subsection{ROC Curves}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.8\textwidth]{fig5_roc_curves.png}
+\caption{The random classifier baseline of 0.5 was outperformed by all models with the highest ROC curve being Logistic Regression.}
+\end{figure}
+
+\subsection{Feature Importance}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.8\textwidth]{fig6_feature_importance.png}
+\caption{Figure indicates that sex was the most significant predictor by far}
+\end{figure}
+
+\subsection{Discussion}
+
+The best fit was Logistic Regression since the relationship between 
+features and survival is highly linear and sex, age and class interact
+in a simple way. The findings are consistent with history: women survived
+more because of the women and children first protocol, first class passengers 
+were more likely to survive and children demonstrated better survival rates.
+Decision Tree underperformed as a result of overfitting the training data.
+
+
+\section{Conclusion}
+
+A complete data mining pipeline was built to predict Titanic survival.
+The best model was Logistic Regression whose ROC-AUC is 0.8614 and 
+F1-Score is 0.7287. The Sex, FarePerPerson, Fare, Age and Pclass were
+most significant characteristics to survive.
+
+
+\end{document}
